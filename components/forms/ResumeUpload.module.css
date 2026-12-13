@@ -1,0 +1,98 @@
+.spacer {
+  margin-top: var(--space-5);
+}
+
+.title {
+  margin-bottom: var(--space-2);
+  font-size: 1.35rem;
+}
+
+.help {
+  margin-bottom: var(--space-4);
+  color: var(--grey-600);
+  font-size: 0.95rem;
+}
+
+/* ---------- Status box when a resume exists ---------- */
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--teal-500);
+  border-radius: var(--radius-md);
+  background: var(--teal-50);
+}
+
+.statusText {
+  color: var(--teal-600);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* ---------- Smaller buttons ---------- */
+
+.compact {
+  padding: 0.55rem 1rem;
+  font-size: 0.95rem;
+}
+
+.compact:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--white);
+}
+
+.danger:hover {
+  background: #991b1b;
+  border-color: #991b1b;
+  color: var(--white);
+}
+
+/* ---------- File chooser ---------- */
+
+.fileInput {
+  width: 100%;
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  border: 1.5px dashed var(--grey-400);
+  border-radius: var(--radius-md);
+  background: var(--grey-50);
+  font-size: 0.95rem;
+}
+
+.fileInput::file-selector-button {
+  margin-right: var(--space-3);
+  padding: 0.5rem 1rem;
+  border: 1.5px solid var(--grey-200);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--navy-900);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fileInput::file-selector-button:hover {
+  border-color: var(--blue-600);
+  background: var(--blue-50);
+}
+
+.confirmText {
+  margin: 0;
+  color: var(--danger);
+  font-weight: 600;
+}

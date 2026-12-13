@@ -1,0 +1,210 @@
+/* ---------- Header bar ---------- */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--white);
+  border-bottom: 1px solid var(--grey-200);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  height: 72px;
+}
+
+/* ---------- Logo ---------- */
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.logo:hover {
+  color: inherit;
+}
+
+.logoMark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--navy-900), var(--blue-600));
+  color: var(--white);
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 1.15rem;
+  box-shadow: inset 0 -3px 0 var(--teal-500);
+}
+
+.logoText {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  color: var(--navy-900);
+}
+
+.logoAccent {
+  color: var(--blue-600);
+}
+
+/* ---------- Page links (desktop) ---------- */
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.link {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--grey-600);
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.link:hover {
+  color: var(--navy-900);
+  background: var(--grey-50);
+}
+
+/* ---------- Login / Sign Up buttons ---------- */
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.loginBtn,
+.signupBtn {
+  display: inline-block;
+  padding: 0.55rem 1.1rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.loginBtn {
+  color: var(--navy-900);
+  border: 1.5px solid var(--grey-200);
+  background: var(--white);
+}
+
+.loginBtn:hover {
+  color: var(--navy-900);
+  border-color: var(--blue-600);
+  background: var(--blue-50);
+}
+
+.signupBtn {
+  color: var(--white);
+  background: var(--blue-600);
+  border: 1.5px solid var(--blue-600);
+}
+
+.signupBtn:hover {
+  color: var(--white);
+  background: var(--blue-700);
+  border-color: var(--blue-700);
+}
+
+/* ---------- Mobile menu button (hidden on desktop) ---------- */
+
+.menuButton {
+  display: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1.5px solid var(--grey-200);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--navy-900);
+  cursor: pointer;
+}
+
+.menuButton:hover {
+  background: var(--grey-50);
+}
+
+/* ---------- Tablet and mobile ---------- */
+
+@media (max-width: 860px) {
+  .menuButton {
+    display: grid;
+  }
+
+  /* The links become a dropdown panel under the header bar */
+  .links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-5) var(--space-5);
+    background: var(--white);
+    border-bottom: 1px solid var(--grey-200);
+    box-shadow: var(--shadow-md);
+  }
+
+  .linksOpen {
+    display: flex;
+  }
+
+  .link {
+    padding: var(--space-3);
+    font-size: 1.05rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .bar {
+    height: 64px;
+    gap: var(--space-2);
+  }
+
+  .logoMark {
+    width: 32px;
+    height: 32px;
+  }
+
+  .logoText {
+    font-size: 1.05rem;
+  }
+
+  .actions {
+    gap: 6px;
+  }
+
+  .loginBtn,
+  .signupBtn {
+    padding: 0.5rem 0.7rem;
+    font-size: 0.85rem;
+  }
+
+  .menuButton {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+/* ---------- Buttons that act like links need a pointer cursor ---------- */
+
+.loginBtn,
+.signupBtn {
+  cursor: pointer;
+}

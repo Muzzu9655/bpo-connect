@@ -1,0 +1,171 @@
+/* ---------- Section heading ---------- */
+
+.header {
+  max-width: 560px;
+  margin: 0 auto var(--space-7);
+  text-align: center;
+}
+
+.header p {
+  margin: 0;
+  color: var(--grey-200);
+  font-size: 1.1rem;
+}
+
+/* ---------- Two blocks side by side ---------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+  align-items: stretch;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+}
+
+.label {
+  align-self: flex-start;
+  margin-bottom: var(--space-3);
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin-bottom: var(--space-3);
+  font-size: 1.6rem;
+}
+
+.text {
+  margin-bottom: var(--space-4);
+  font-size: 1rem;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-size: 0.98rem;
+  font-weight: 500;
+}
+
+.item svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* pushes the buttons to the bottom so both cards line up */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin-top: auto;
+}
+
+.textLink {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+/* ---------- Light card (candidates) ---------- */
+
+.light {
+  background: var(--white);
+  border: 1px solid var(--white);
+}
+
+.light .label {
+  background: var(--blue-50);
+  color: var(--blue-700);
+}
+
+.light .title {
+  color: var(--navy-900);
+}
+
+.light .text {
+  color: var(--grey-600);
+}
+
+.light .item {
+  color: var(--navy-900);
+}
+
+.light .textLink {
+  color: var(--blue-600);
+}
+
+.light .textLink:hover {
+  color: var(--blue-700);
+}
+
+/* ---------- Dark card (employers) ---------- */
+
+.dark {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.dark .label {
+  background: rgba(20, 184, 166, 0.18);
+  color: var(--teal-500);
+}
+
+.dark .title {
+  color: var(--white);
+}
+
+.dark .text {
+  color: var(--grey-200);
+}
+
+.dark .item {
+  color: var(--white);
+}
+
+.dark .textLink {
+  color: var(--white);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.dark .textLink:hover {
+  color: var(--teal-500);
+}
+
+/* ---------- Tablet and mobile ---------- */
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: var(--space-5);
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+}

@@ -117,6 +117,9 @@ export default function LoginForm() {
             error={errors.password}
             autoComplete="current-password"
           />
+          <Link href="/forgot-password" className={styles.forgotLink}>
+            Forgot password?
+          </Link>
 
           <button
             type="submit"

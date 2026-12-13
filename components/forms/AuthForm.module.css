@@ -201,3 +201,13 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- "Forgot password?" link under the password field ---------- */
+
+.forgotLink {
+  display: block;
+  margin: -0.5rem 0 var(--space-4);
+  text-align: right;
+  font-size: 0.9rem;
+  font-weight: 600;
+}

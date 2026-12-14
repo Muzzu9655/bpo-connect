@@ -56,3 +56,65 @@ export function validateCity(value: string): string | null {
   if (value.trim().length > 100) return "City must be 100 characters or fewer.";
   return null;
 }
+
+// ---------- Added for the company form ----------
+
+export function validateCompanyName(value: string): string | null {
+  const name = value.trim();
+  if (name.length < 2) return "Please enter your company name.";
+  if (name.length > 150) return "Company name must be 150 characters or fewer.";
+  return null;
+}
+
+export function validateCompanyLocation(value: string): string | null {
+  const location = value.trim();
+  if (location.length < 2) return "Please enter your company location.";
+  if (location.length > 200) return "Location must be 200 characters or fewer.";
+  return null;
+}
+
+// Adds https:// when someone types "www.example.com" without it.
+export function normalizeWebsite(value: string): string {
+  const site = value.trim();
+  if (!site) return "";
+  return /^https?:\/\//i.test(site) ? site : `https://${site}`;
+}
+
+// Website is optional. If given, it must look like a real web address.
+export function validateWebsite(value: string): string | null {
+  const site = normalizeWebsite(value);
+  if (!site) return null;
+  if (site.length > 200) {
+    return "Website address must be 200 characters or fewer.";
+  }
+  try {
+    const url = new URL(site);
+    if (!url.hostname.includes(".")) {
+      return "Enter a valid website, like https://www.example.com";
+    }
+  } catch {
+    return "Enter a valid website, like https://www.example.com";
+  }
+  return null;
+}
+
+// Description is optional, with a length limit.
+export function validateCompanyDescription(value: string): string | null {
+  if (value.trim().length > 2000) {
+    return "Description must be 2000 characters or fewer.";
+  }
+  return null;
+}
+
+export function validateHrName(value: string): string | null {
+  const name = value.trim();
+  if (name.length < 2) return "Please enter the HR contact name.";
+  if (name.length > 100) return "Name must be 100 characters or fewer.";
+  return null;
+}
+
+export function validateHrEmail(value: string): string | null {
+  if (!value.trim()) return "Please enter the HR contact email.";
+  if (value.trim().length > 254) return "Email must be 254 characters or fewer.";
+  return validateEmail(value);
+}

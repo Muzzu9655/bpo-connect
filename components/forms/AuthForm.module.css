@@ -211,3 +211,18 @@
   font-size: 0.9rem;
   font-weight: 600;
 }
+
+/* ---------- Multi-line text box and character counter ---------- */
+
+.textarea {
+  min-height: 130px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.counter {
+  margin: var(--space-1) 0 0;
+  text-align: right;
+  color: var(--grey-600);
+  font-size: 0.8rem;
+}

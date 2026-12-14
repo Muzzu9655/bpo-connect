@@ -78,6 +78,11 @@ async function DashboardContent() {
               Edit my profile
             </Link>
           )}
+          {profile?.role === "employer" && (
+            <Link href="/employer/company" className="btn btn-primary">
+              Company profile
+            </Link>
+          )}
           <LogoutButton />
         </div>
       </div>

@@ -1,0 +1,46 @@
+/* ---------- Verification status banner ---------- */
+
+.banner {
+  margin-bottom: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid;
+  border-radius: var(--radius-md);
+}
+
+.bannerTitle {
+  display: block;
+  margin-bottom: 2px;
+  font-weight: 700;
+}
+
+.banner p {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.pending {
+  background: var(--warning-bg);
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.verified {
+  background: var(--success-bg);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.rejected {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ---------- Section headings inside the form ---------- */
+
+.sectionTitle {
+  margin: var(--space-5) 0 var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--grey-200);
+  font-size: 1.1rem;
+}

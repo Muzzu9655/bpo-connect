@@ -74,9 +74,17 @@ async function DashboardContent() {
           }}
         >
           {profile?.role === "candidate" && (
-            <Link href="/candidate/profile" className="btn btn-primary">
-              Edit my profile
-            </Link>
+            <>
+              <Link href="/candidate/applications" className="btn btn-primary">
+                My applications
+              </Link>
+              <Link href="/jobs" className="btn btn-secondary">
+                Find jobs
+              </Link>
+              <Link href="/candidate/profile" className="btn btn-secondary">
+                Edit my profile
+              </Link>
+            </>
           )}
           {profile?.role === "employer" && (
             <>

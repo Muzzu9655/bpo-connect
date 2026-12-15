@@ -1,0 +1,330 @@
+.wrap {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: var(--space-4);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.header h1 {
+  margin-bottom: var(--space-1);
+  font-size: clamp(1.6rem, 4vw, 2rem);
+}
+
+.sub {
+  margin: 0 0 var(--space-5);
+  color: var(--grey-600);
+}
+
+/* ---------- Admin home cards ---------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.tile {
+  padding: var(--space-5);
+  background: var(--white);
+  border: 1px solid var(--grey-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.tile h2 {
+  margin-bottom: var(--space-2);
+  font-size: 1.2rem;
+}
+
+.tile p {
+  color: var(--grey-600);
+  font-size: 0.95rem;
+}
+
+.bigNumber {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--navy-900);
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.soon {
+  color: var(--grey-400);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* ---------- Tabs ---------- */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.tab {
+  padding: 0.45rem 1rem;
+  border: 1.5px solid var(--grey-200);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--grey-600);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.tab:hover {
+  border-color: var(--blue-600);
+  color: var(--navy-900);
+}
+
+.tabActive {
+  border-color: var(--blue-600);
+  background: var(--blue-50);
+  color: var(--blue-700);
+}
+
+/* ---------- Checklist note ---------- */
+
+.checklist {
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--teal-500);
+  border-radius: var(--radius-md);
+  background: var(--teal-50);
+  color: var(--teal-600);
+  font-size: 0.92rem;
+}
+
+.checklist strong {
+  display: block;
+  margin-bottom: var(--space-2);
+}
+
+.checklist ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+/* ---------- Company cards ---------- */
+
+.count {
+  margin: 0 0 var(--space-3);
+  color: var(--grey-600);
+  font-weight: 500;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  padding: var(--space-5);
+  background: var(--white);
+  border: 1px solid var(--grey-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.name {
+  margin: 0;
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pending {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.verified {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.rejected {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.flag {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3) var(--space-5);
+  margin: 0 0 var(--space-3);
+}
+
+.detail dt {
+  color: var(--grey-600);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.detail dd {
+  margin: 0;
+  color: var(--grey-900);
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--grey-50);
+  color: var(--grey-600);
+  font-size: 0.92rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.reason {
+  margin: 0 0 var(--space-3);
+  color: var(--danger);
+  font-size: 0.92rem;
+}
+
+.meta {
+  margin: 0 0 var(--space-3);
+  color: var(--grey-400);
+  font-size: 0.88rem;
+}
+
+/* ---------- Decision buttons ---------- */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--grey-200);
+}
+
+.compact {
+  padding: 0.5rem 1rem;
+  font-size: 0.92rem;
+}
+
+.compact:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--white);
+}
+
+.danger:hover {
+  background: #991b1b;
+  border-color: #991b1b;
+  color: var(--white);
+}
+
+.confirmText {
+  width: 100%;
+  margin: 0;
+  color: var(--navy-900);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.reasonLabel {
+  display: block;
+  width: 100%;
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--navy-900);
+}
+
+.reasonBox {
+  width: 100%;
+  min-height: 90px;
+  padding: 0.7rem 0.85rem;
+  border: 1.5px solid var(--grey-200);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  font-size: 0.95rem;
+  resize: vertical;
+}
+
+.reasonBox:focus {
+  outline: none;
+  border-color: var(--blue-600);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.errorText {
+  width: 100%;
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.empty {
+  padding: var(--space-6);
+  text-align: center;
+  background: var(--white);
+  border: 1px solid var(--grey-200);
+  border-radius: var(--radius-lg);
+}
+
+.empty p {
+  color: var(--grey-600);
+}
+
+@media (max-width: 640px) {
+  .grid,
+  .details {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: var(--space-4);
+  }
+}

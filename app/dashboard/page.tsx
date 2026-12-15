@@ -86,6 +86,7 @@ async function DashboardContent() {
               </Link>
             </>
           )}
+
           {profile?.role === "employer" && (
             <>
               <Link href="/employer/company" className="btn btn-primary">
@@ -99,7 +100,17 @@ async function DashboardContent() {
               </Link>
             </>
           )}
+          
+           {profile?.role === "admin" && (
+            <Link href="/admin" className="btn btn-primary">
+              Admin area
+            </Link>
+          )}
           <LogoutButton />
+
+
+
+
         </div>
       </div>
     </div>

@@ -140,9 +140,16 @@ async function JobsContent({
               <p className={styles.meta}>
                 {labelFor(BPO_PROCESSES, job.process_type)} · {job.location}
               </p>
+              
               <p className={styles.meta}>
                 {formatSalaryRange(job.salary_min, job.salary_max)}
               </p>
+              <p className={styles.links}>
+                <Link href={`/employer/jobs/${job.id}/applicants`}>
+                  View applicants
+                </Link>
+              </p>
+
               {job.status === "rejected" && job.rejection_reason && (
                 <p className={styles.reason}>Reason: {job.rejection_reason}</p>
               )}

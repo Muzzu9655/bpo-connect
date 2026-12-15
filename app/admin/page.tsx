@@ -18,7 +18,7 @@ async function AdminHomeContent() {
   // Sends anyone who is not a logged-in admin somewhere else
   const { supabase } = await requireAdmin();
 
-  const [companies, jobs] = await Promise.all([
+  const [companies, jobs, reports] = await Promise.all([
     supabase
       .from("companies")
       .select("id", { count: "exact", head: true })
@@ -27,17 +27,22 @@ async function AdminHomeContent() {
       .from("jobs")
       .select("id", { count: "exact", head: true })
       .eq("status", "pending_review"),
+    supabase
+      .from("job_reports")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "open"),
   ]);
 
   const companyCount = companies.error ? "?" : (companies.count ?? 0);
   const jobCount = jobs.error ? "?" : (jobs.count ?? 0);
+  const reportCount = reports.error ? "?" : (reports.count ?? 0);
 
   return (
     <div className={styles.wrap}>
       <div className={styles.header}>
         <h1>Admin</h1>
         <p className={styles.sub}>
-          Review employers and jobs before they appear to candidates.
+          Review employers, jobs and reports before they affect candidates.
         </p>
       </div>
 
@@ -55,8 +60,17 @@ async function AdminHomeContent() {
           <span className={styles.bigNumber}>{jobCount}</span>
           <h2>Jobs waiting for review</h2>
           <p>Approve or reject new job listings.</p>
-           <Link href="/admin/jobs" className="btn btn-primary">
+          <Link href="/admin/jobs" className="btn btn-primary">
             Review jobs
+          </Link>
+        </div>
+
+        <div className={styles.tile}>
+          <span className={styles.bigNumber}>{reportCount}</span>
+          <h2>Open job reports</h2>
+          <p>Suspicious jobs reported by job seekers.</p>
+          <Link href="/admin/reports" className="btn btn-primary">
+            Review reports
           </Link>
         </div>
       </div>

@@ -13,8 +13,10 @@ import { APPLICATION_STATUS_LABELS } from "@/lib/application-status";
 import { formatSalaryRange, labelFor } from "@/lib/utils";
 import { formatDate, type PublicJob } from "@/components/jobs/JobCard";
 import ApplyForm from "@/components/jobs/ApplyForm";
+import ReportJobForm from "@/components/jobs/ReportJobForm";
 import styles from "@/components/jobs/JobDetails.module.css";
 import applyStyles from "@/components/jobs/Apply.module.css";
+import reportStyles from "@/components/jobs/ReportJob.module.css";
 
 export const metadata: Metadata = {
   title: "Job Details",
@@ -137,6 +139,57 @@ async function ApplySection({ job }: { job: PublicJob }) {
   return <ApplyForm jobId={job.id} jobTitle={job.title} />;
 }
 
+// Decides whether to show the "Report this job" area.
+async function ReportSection({ job }: { job: PublicJob }) {
+  // A demo job is a sample, so there is nothing to report
+  if (job.is_demo) return null;
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // Not logged in: point to the login page
+  if (!user) {
+    return (
+      <div className={reportStyles.wrap}>
+        <p className={reportStyles.loginNote}>
+          See something wrong with this job?{" "}
+          <Link href="/login">Log in</Link> to report it.
+        </p>
+      </div>
+    );
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  // Only job seekers can report
+  if (profile?.role !== "candidate") return null;
+
+  // Reporters cannot read the reports table, so we ask a small database
+  // function whether this person has already reported this job.
+  const { data: alreadyReported } = await supabase.rpc("has_reported_job", {
+    p_job_id: job.id,
+  });
+
+  if (alreadyReported === true) {
+    return (
+      <div className={reportStyles.wrap}>
+        <div className={reportStyles.thanks} role="status">
+          <strong>You have reported this job</strong>
+          <p>Thank you. Our team will look into it.</p>
+        </div>
+      </div>
+    );
+  }
+
+  return <ReportJobForm jobId={job.id} />;
+}
+
 // Runs on the server for every visit.
 async function JobContent({ params }: { params: Promise<{ id: string }> }) {
   // Wait for a real visitor (avoids the pre-build time warning)
@@ -240,6 +293,10 @@ async function JobContent({ params }: { params: Promise<{ id: string }> }) {
 
           <Suspense fallback={<p>Checking your account...</p>}>
             <ApplySection job={job} />
+          </Suspense>
+
+          <Suspense fallback={null}>
+            <ReportSection job={job} />
           </Suspense>
         </div>
       </article>

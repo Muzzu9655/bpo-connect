@@ -248,3 +248,27 @@
     white-space: normal;
   }
 }
+
+
+/* ---------- Links on the job card ---------- */
+
+.titleLink {
+  color: inherit;
+}
+
+.titleLink:hover {
+  color: var(--blue-600);
+}
+
+.cardFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.detailsLink {
+  font-weight: 600;
+  font-size: 0.95rem;
+}

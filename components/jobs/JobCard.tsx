@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   BPO_PROCESSES,
   EXPERIENCE_LEVELS,
@@ -27,7 +28,7 @@ export type PublicJob = {
 
 // Shows a date like "16 Dec 2026". The time zone is fixed so the result
 // never changes between the server and the browser.
-function formatDate(iso: string | null): string {
+export function formatDate(iso: string | null): string {
   if (!iso) return "";
   return new Date(iso).toLocaleDateString("en-IN", {
     day: "numeric",
@@ -56,7 +57,11 @@ export default function JobCard({ job }: { job: PublicJob }) {
 
       <div className={styles.cardBody}>
         <div className={styles.topRow}>
-          <h2 className={styles.title}>{job.title}</h2>
+          <h2 className={styles.title}>
+            <Link href={`/jobs/${job.id}`} className={styles.titleLink}>
+              {job.title}
+            </Link>
+          </h2>
           <span className={styles.salary}>
             {formatSalaryRange(job.salary_min, job.salary_max)}
           </span>
@@ -95,7 +100,12 @@ export default function JobCard({ job }: { job: PublicJob }) {
           <p className={styles.salaryNote}>{job.salary_note}</p>
         )}
 
-        {posted && <p className={styles.footerMeta}>Posted {posted}</p>}
+        <div className={styles.cardFooter}>
+          {posted && <p className={styles.footerMeta}>Posted {posted}</p>}
+          <Link href={`/jobs/${job.id}`} className={styles.detailsLink}>
+            View details
+          </Link>
+        </div>
       </div>
     </li>
   );

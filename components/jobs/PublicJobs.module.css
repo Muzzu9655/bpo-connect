@@ -1,0 +1,250 @@
+/* ---------- Page header ---------- */
+
+.pageHeader {
+  max-width: 720px;
+  margin-bottom: var(--space-5);
+}
+
+.pageHeader h1 {
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+}
+
+.pageHeader p {
+  margin: 0;
+  color: var(--grey-600);
+  font-size: 1.05rem;
+}
+
+/* ---------- Search and filters ---------- */
+
+.filters {
+  margin-bottom: var(--space-5);
+  padding: var(--space-5);
+  background: var(--white);
+  border: 1px solid var(--grey-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.filterGrid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.filterLabel {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--navy-900);
+}
+
+.filterInput {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border: 1.5px solid var(--grey-200);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  font-size: 1rem;
+}
+
+.filterInput:hover {
+  border-color: var(--grey-400);
+}
+
+.filterInput:focus {
+  outline: none;
+  border-color: var(--blue-600);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.filterButtons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.clearLink {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+/* ---------- Results ---------- */
+
+.count {
+  margin: 0 0 var(--space-3);
+  color: var(--grey-600);
+  font-weight: 500;
+}
+
+.demoNotice {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-sm);
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- Job card ---------- */
+
+.card {
+  overflow: hidden;
+  background: var(--white);
+  border: 1px solid var(--grey-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.cardBody {
+  padding: var(--space-5);
+}
+
+.demoBanner {
+  padding: var(--space-2) var(--space-5);
+  background: var(--warning-bg);
+  border-bottom: 1px solid var(--warning);
+  color: var(--warning);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.topRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.salary {
+  color: var(--navy-900);
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+.companyRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.company {
+  color: var(--grey-600);
+  font-weight: 600;
+}
+
+.verified,
+.unverified {
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.verified {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.unverified {
+  background: var(--grey-100);
+  color: var(--grey-600);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--blue-50);
+  color: var(--blue-700);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.snippet {
+  margin: 0 0 var(--space-3);
+  color: var(--grey-600);
+  font-size: 0.95rem;
+}
+
+.salaryNote {
+  margin: 0 0 var(--space-3);
+  color: var(--teal-600);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.footerMeta {
+  margin: 0;
+  color: var(--grey-400);
+  font-size: 0.85rem;
+}
+
+/* ---------- Empty state ---------- */
+
+.empty {
+  padding: var(--space-6);
+  text-align: center;
+  background: var(--white);
+  border: 1px solid var(--grey-200);
+  border-radius: var(--radius-lg);
+}
+
+.empty p {
+  color: var(--grey-600);
+}
+
+/* ---------- Tablet and mobile ---------- */
+
+@media (max-width: 760px) {
+  .filterGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .filters,
+  .cardBody {
+    padding: var(--space-4);
+  }
+
+  .demoBanner {
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .salary {
+    white-space: normal;
+  }
+}

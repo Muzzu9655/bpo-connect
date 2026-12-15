@@ -55,7 +55,9 @@ async function AdminHomeContent() {
           <span className={styles.bigNumber}>{jobCount}</span>
           <h2>Jobs waiting for review</h2>
           <p>Approve or reject new job listings.</p>
-          <span className={styles.soon}>The review page comes next</span>
+           <Link href="/admin/jobs" className="btn btn-primary">
+            Review jobs
+          </Link>
         </div>
       </div>
     </div>

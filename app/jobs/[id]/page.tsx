@@ -9,9 +9,12 @@ import {
   EXPERIENCE_LEVELS,
   MARKET_TYPES,
 } from "@/lib/constants";
+import { APPLICATION_STATUS_LABELS } from "@/lib/application-status";
 import { formatSalaryRange, labelFor } from "@/lib/utils";
 import { formatDate, type PublicJob } from "@/components/jobs/JobCard";
+import ApplyForm from "@/components/jobs/ApplyForm";
 import styles from "@/components/jobs/JobDetails.module.css";
+import applyStyles from "@/components/jobs/Apply.module.css";
 
 export const metadata: Metadata = {
   title: "Job Details",
@@ -22,6 +25,117 @@ export const metadata: Metadata = {
 // database and show "not found" straight away.
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Decides what to show in the apply area, depending on who is looking.
+async function ApplySection({ job }: { job: PublicJob }) {
+  // Demo jobs are samples, so nobody can apply
+  if (job.is_demo) {
+    return (
+      <div className={`${applyStyles.box} ${applyStyles.warn}`}>
+        <strong>Applications are closed for demo jobs</strong>
+        <p>
+          This is a sample listing, not a real vacancy, so no one can apply
+          to it.
+        </p>
+      </div>
+    );
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // Not logged in
+  if (!user) {
+    return (
+      <div className={applyStyles.box}>
+        <strong>Log in to apply</strong>
+        <p>
+          Create a free candidate account or log in, then come back to this
+          page to apply.
+        </p>
+        <div className={applyStyles.actions}>
+          <Link href="/login" className="btn btn-primary">
+            Log in
+          </Link>
+          <Link href="/signup" className="btn btn-secondary">
+            Create free account
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role, full_name, phone")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (!profile) {
+    return (
+      <div className={`${applyStyles.box} ${applyStyles.warn}`}>
+        <strong>We could not check your account</strong>
+        <p>Please refresh the page or try again in a few minutes.</p>
+      </div>
+    );
+  }
+
+  // Employers and admins cannot apply
+  if (profile.role !== "candidate") {
+    return (
+      <div className={applyStyles.box}>
+        <strong>Employer accounts cannot apply</strong>
+        <p>Log in with a job seeker account to apply for jobs.</p>
+      </div>
+    );
+  }
+
+  // Already applied? Show the current status.
+  const { data: existing } = await supabase
+    .from("applications")
+    .select("status, created_at")
+    .eq("job_id", job.id)
+    .eq("candidate_id", user.id)
+    .maybeSingle();
+
+  if (existing) {
+    return (
+      <div className={`${applyStyles.box} ${applyStyles.success}`}>
+        <strong>You have applied for this job</strong>
+        <p>
+          Status:{" "}
+          {APPLICATION_STATUS_LABELS[existing.status] ?? existing.status}
+          {" · "}Applied on {formatDate(existing.created_at)}
+        </p>
+      </div>
+    );
+  }
+
+  // Employers need a name and a phone number to contact the candidate
+  const nameOk = (profile.full_name ?? "").trim().length >= 2;
+  const phoneOk = Boolean(profile.phone);
+
+  if (!nameOk || !phoneOk) {
+    return (
+      <div className={`${applyStyles.box} ${applyStyles.warn}`}>
+        <strong>Complete your profile to apply</strong>
+        <p>
+          Employers need your name and phone number to contact you. Please
+          add them to your profile, then come back to apply.
+        </p>
+        <div className={applyStyles.actions}>
+          <Link href="/candidate/profile" className="btn btn-primary">
+            Complete my profile
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return <ApplyForm jobId={job.id} jobTitle={job.title} />;
+}
 
 // Runs on the server for every visit.
 async function JobContent({ params }: { params: Promise<{ id: string }> }) {
@@ -124,14 +238,9 @@ async function JobContent({ params }: { params: Promise<{ id: string }> }) {
 
           {posted && <p className={styles.footerMeta}>Posted {posted}</p>}
 
-          {/* Temporary note. The real Apply button comes in the next step. */}
-          <div className={styles.applyBox}>
-            <strong>Applying is coming soon</strong>
-            <p>
-              Online applications through BPO Connect are not open yet. This
-              job is shown for information only for now.
-            </p>
-          </div>
+          <Suspense fallback={<p>Checking your account...</p>}>
+            <ApplySection job={job} />
+          </Suspense>
         </div>
       </article>
     </div>

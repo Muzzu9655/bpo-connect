@@ -79,9 +79,17 @@ async function DashboardContent() {
             </Link>
           )}
           {profile?.role === "employer" && (
-            <Link href="/employer/company" className="btn btn-primary">
-              Company profile
-            </Link>
+            <>
+              <Link href="/employer/company" className="btn btn-primary">
+                Company profile
+              </Link>
+              <Link href="/employer/jobs" className="btn btn-primary">
+                My jobs
+              </Link>
+              <Link href="/employer/jobs/new" className="btn btn-secondary">
+                Post a job
+              </Link>
+            </>
           )}
           <LogoutButton />
         </div>

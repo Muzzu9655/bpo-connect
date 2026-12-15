@@ -16,3 +16,19 @@ export const BPO_PROCESSES = [
   { value: "technical_support", label: "Technical support" },
   { value: "back_office", label: "Back-office operations" },
 ];
+
+// ---------- Added for jobs ----------
+
+export const MARKET_TYPES = [
+  { value: "domestic", label: "Domestic (India)" },
+  { value: "international", label: "International" },
+];
+
+// What employers see next to each of their jobs
+export const JOB_STATUS_LABELS: Record<string, string> = {
+  draft: "Draft",
+  pending_review: "Waiting for review",
+  published: "Live",
+  rejected: "Not approved",
+  closed: "Closed",
+};

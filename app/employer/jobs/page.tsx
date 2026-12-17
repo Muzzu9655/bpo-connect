@@ -6,7 +6,9 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { BPO_PROCESSES, JOB_STATUS_LABELS } from "@/lib/constants";
 import { formatSalaryRange, labelFor } from "@/lib/utils";
+import CloseJobButton from "@/components/jobs/CloseJobButton";
 import styles from "@/components/jobs/EmployerJobs.module.css";
+import actionStyles from "@/components/jobs/JobActions.module.css";
 import formStyles from "@/components/forms/AuthForm.module.css";
 
 export const metadata: Metadata = {
@@ -23,6 +25,28 @@ const badgeClass: Record<string, string> = {
   closed: styles.closed,
 };
 
+// Green messages shown after saving. The key comes from the web address.
+const SAVED_MESSAGES: Record<string, string> = {
+  submitted:
+    "Your job has been submitted. Our team will review it before it goes live.",
+  updated: "Your changes have been saved. The job is still waiting for review.",
+  review:
+    "Your changes have been saved. Because this job was live, it is now hidden from candidates and waiting for review again.",
+  resubmitted:
+    "Your job has been resubmitted. Our team will review it before it goes live.",
+  closed: "Your job has been closed. Candidates can no longer see it.",
+};
+
+// The wording of the Edit link depends on the job's status
+function editLabel(status: string): string {
+  if (status === "rejected") return "Edit and resubmit";
+  if (status === "closed") return "Edit and reopen";
+  return "Edit";
+}
+
+// A job can be closed while it is still open
+const CLOSABLE = ["draft", "pending_review", "published"];
+
 // Runs on the server for every visit, because it depends on who is logged in.
 async function JobsContent({
   searchParams,
@@ -32,6 +56,7 @@ async function JobsContent({
   // Wait for a real visitor (avoids the pre-build time warning)
   await connection();
   const { saved } = await searchParams;
+  const savedMessage = saved ? SAVED_MESSAGES[saved] : undefined;
 
   const supabase = await createClient();
 
@@ -107,16 +132,15 @@ async function JobsContent({
         </Link>
       </div>
 
-      {saved === "submitted" && (
+      {savedMessage && (
         <div className={styles.saved} role="status">
-          Your job has been submitted. Our team will review it before it goes
-          live.
+          {savedMessage}
         </div>
       )}
 
       <p className={styles.info}>
-        Every job is reviewed by our team before candidates can see it.
-        Editing and closing jobs is coming soon.
+        Every job is reviewed by our team before candidates can see it. You can
+        edit or close your jobs. Editing a live job sends it back for review.
       </p>
 
       {jobs.length === 0 ? (
@@ -140,19 +164,27 @@ async function JobsContent({
               <p className={styles.meta}>
                 {labelFor(BPO_PROCESSES, job.process_type)} · {job.location}
               </p>
-              
               <p className={styles.meta}>
                 {formatSalaryRange(job.salary_min, job.salary_max)}
               </p>
-              <p className={styles.links}>
-                <Link href={`/employer/jobs/${job.id}/applicants`}>
-                  View applicants
-                </Link>
-              </p>
-
               {job.status === "rejected" && job.rejection_reason && (
                 <p className={styles.reason}>Reason: {job.rejection_reason}</p>
               )}
+
+              <div className={actionStyles.row}>
+                <Link href={`/employer/jobs/${job.id}/applicants`}>
+                  View applicants
+                </Link>
+                <Link href={`/employer/jobs/${job.id}/edit`}>
+                  {editLabel(job.status)}
+                </Link>
+                {CLOSABLE.includes(job.status) && (
+                  <CloseJobButton
+                    jobId={job.id}
+                    isLive={job.status === "published"}
+                  />
+                )}
+              </div>
             </li>
           ))}
         </ul>

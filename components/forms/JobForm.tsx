@@ -25,6 +25,34 @@ import SelectField from "./SelectField";
 import TextAreaField from "./TextAreaField";
 import styles from "./AuthForm.module.css";
 import jobStyles from "./JobForm.module.css";
+import actionStyles from "@/components/jobs/JobActions.module.css";
+
+export type JobFormValues = {
+  title: string;
+  description: string;
+  processType: string;
+  marketType: string;
+  location: string;
+  experience: string;
+  openings: string;
+  salaryMin: string;
+  salaryMax: string;
+  salaryNote: string;
+};
+
+// What a brand new job form starts with
+const EMPTY: JobFormValues = {
+  title: "",
+  description: "",
+  processType: "",
+  marketType: "",
+  location: "Bengaluru",
+  experience: "",
+  openings: "1",
+  salaryMin: "",
+  salaryMax: "",
+  salaryNote: "",
+};
 
 type FieldErrors = {
   title?: string;
@@ -39,37 +67,83 @@ type FieldErrors = {
   salaryNote?: string;
 };
 
+// A fingerprint of the form, used to notice when nothing was changed
+function snapshot(values: JobFormValues): string {
+  return JSON.stringify([
+    values.title.trim(),
+    values.description.trim(),
+    values.processType,
+    values.marketType,
+    values.location.trim(),
+    values.experience,
+    parseWholeNumber(values.openings),
+    parseWholeNumber(values.salaryMin),
+    parseWholeNumber(values.salaryMax),
+    values.salaryNote.trim(),
+  ]);
+}
+
 // Turns database error codes into friendly messages
-function friendlyMessage(code: string | undefined): string {
+function friendlyMessage(code: string | undefined, editing: boolean): string {
   switch (code) {
     case "42501":
-      return "You do not have permission to post this job.";
+      return editing
+        ? "You do not have permission to change this job."
+        : "You do not have permission to post this job.";
     case "23514":
       return "Some of the job details are not valid. Please check them and try again.";
     case "23503":
       return "We could not find your company. Please save your company profile first.";
     default:
-      return "We could not submit your job. Please try again.";
+      return editing
+        ? "We could not save your changes. Please try again."
+        : "We could not submit your job. Please try again.";
   }
 }
 
-export default function JobForm({ companyId }: { companyId: string }) {
+export default function JobForm({
+  companyId,
+  jobId,
+  initial,
+  currentStatus,
+  rejectionReason,
+}: {
+  companyId: string;
+  // These three are only given when editing an existing job
+  jobId?: string;
+  initial?: JobFormValues;
+  currentStatus?: string;
+  rejectionReason?: string;
+}) {
   const router = useRouter();
+  const editing = Boolean(jobId);
+  const start = initial ?? EMPTY;
 
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [processType, setProcessType] = useState("");
-  const [marketType, setMarketType] = useState("");
-  const [location, setLocation] = useState("Bengaluru");
-  const [experience, setExperience] = useState("");
-  const [openings, setOpenings] = useState("1");
-  const [salaryMin, setSalaryMin] = useState("");
-  const [salaryMax, setSalaryMax] = useState("");
-  const [salaryNote, setSalaryNote] = useState("");
+  const [title, setTitle] = useState(start.title);
+  const [description, setDescription] = useState(start.description);
+  const [processType, setProcessType] = useState(start.processType);
+  const [marketType, setMarketType] = useState(start.marketType);
+  const [location, setLocation] = useState(start.location);
+  const [experience, setExperience] = useState(start.experience);
+  const [openings, setOpenings] = useState(start.openings);
+  const [salaryMin, setSalaryMin] = useState(start.salaryMin);
+  const [salaryMax, setSalaryMax] = useState(start.salaryMax);
+  const [salaryNote, setSalaryNote] = useState(start.salaryNote);
 
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // The text on the main button depends on what saving will do
+  function buttonLabel(): string {
+    if (!editing) return loading ? "Submitting..." : "Submit for review";
+    if (loading) return "Saving...";
+    if (currentStatus === "published") return "Save and send for review";
+    if (currentStatus === "rejected") return "Resubmit for review";
+    if (currentStatus === "closed") return "Reopen and submit for review";
+    if (currentStatus === "draft") return "Submit for review";
+    return "Save changes";
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -97,7 +171,29 @@ export default function JobForm({ companyId }: { companyId: string }) {
     setErrors(results);
     if (Object.values(results).some(Boolean)) return;
 
-    // 2. Save to Supabase
+    // 2. When editing, do not save if nothing changed
+    const current: JobFormValues = {
+      title,
+      description,
+      processType,
+      marketType,
+      location,
+      experience,
+      openings,
+      salaryMin,
+      salaryMax,
+      salaryNote,
+    };
+    if (
+      editing &&
+      snapshot(current) === snapshot(start) &&
+      (currentStatus === "pending_review" || currentStatus === "published")
+    ) {
+      setFormError("You have not changed anything yet.");
+      return;
+    }
+
+    // 3. Save to Supabase
     setLoading(true);
     let navigating = false;
     try {
@@ -112,28 +208,64 @@ export default function JobForm({ companyId }: { companyId: string }) {
         return;
       }
 
-      // The status is always "pending_review". The database refuses any
-      // attempt to send "published", so a job cannot skip admin approval.
+      const details = {
+        title: title.trim(),
+        description: description.trim(),
+        process_type: processType,
+        market_type: marketType,
+        location: location.trim(),
+        experience_required: experience,
+        openings: parseWholeNumber(openings),
+        salary_min: parseWholeNumber(salaryMin),
+        salary_max: parseWholeNumber(salaryMax),
+        salary_note: salaryNote.trim() || null,
+      };
+
+      if (jobId) {
+        // Editing. A rejected, closed or draft job is sent back for review.
+        // For a live job we send no status at all: the database itself moves
+        // it back to "waiting for review" and hides it from candidates.
+        // The database refuses any attempt to publish a job directly.
+        const resubmit =
+          currentStatus === "rejected" ||
+          currentStatus === "closed" ||
+          currentStatus === "draft";
+
+        const { data, error } = await supabase
+          .from("jobs")
+          .update(resubmit ? { ...details, status: "pending_review" } : details)
+          .eq("id", jobId)
+          .select("id");
+
+        if (error || !data || data.length === 0) {
+          setFormError(friendlyMessage(error?.code, true));
+          return;
+        }
+
+        const savedKey =
+          currentStatus === "published"
+            ? "review"
+            : currentStatus === "pending_review"
+              ? "updated"
+              : currentStatus === "draft"
+                ? "submitted"
+                : "resubmitted";
+
+        navigating = true;
+        router.push(`/employer/jobs?saved=${savedKey}`);
+        router.refresh();
+        return;
+      }
+
+      // Posting a new job. The status is always "pending_review". The
+      // database refuses "published", so a job cannot skip admin approval.
       const { data, error } = await supabase
         .from("jobs")
-        .insert({
-          company_id: companyId,
-          title: title.trim(),
-          description: description.trim(),
-          process_type: processType,
-          market_type: marketType,
-          location: location.trim(),
-          experience_required: experience,
-          openings: parseWholeNumber(openings),
-          salary_min: parseWholeNumber(salaryMin),
-          salary_max: parseWholeNumber(salaryMax),
-          salary_note: salaryNote.trim() || null,
-          status: "pending_review",
-        })
+        .insert({ ...details, company_id: companyId, status: "pending_review" })
         .select("id");
 
       if (error || !data || data.length === 0) {
-        setFormError(friendlyMessage(error?.code));
+        setFormError(friendlyMessage(error?.code, false));
         return;
       }
 
@@ -151,12 +283,43 @@ export default function JobForm({ companyId }: { companyId: string }) {
     <div className={styles.wrap}>
       <div className={styles.card}>
         <div className={styles.heading}>
-          <h1>Post a job</h1>
+          <h1>{editing ? "Edit job" : "Post a job"}</h1>
           <p>
-            Our team reviews every job before it goes live. Salary details are
-            required, so candidates know what to expect.
+            {editing
+              ? "Update the details below. Salary details are required, so candidates know what to expect."
+              : "Our team reviews every job before it goes live. Salary details are required, so candidates know what to expect."}
           </p>
         </div>
+
+        {editing && currentStatus === "published" && (
+          <div className={actionStyles.warning}>
+            <strong>This job is live</strong>
+            <p>
+              If you save changes, the job is hidden from candidates and sent
+              back to our team for review. It goes live again once approved.
+            </p>
+          </div>
+        )}
+        {editing && currentStatus === "rejected" && (
+          <div className={`${actionStyles.warning} ${actionStyles.warningDanger}`}>
+            <strong>Our team did not approve this job</strong>
+            <p>
+              {rejectionReason
+                ? `Reason: ${rejectionReason}`
+                : "No reason was recorded."}{" "}
+              Fix the problem and resubmit it for review.
+            </p>
+          </div>
+        )}
+        {editing && currentStatus === "closed" && (
+          <div className={actionStyles.warning}>
+            <strong>This job is closed</strong>
+            <p>
+              Saving sends it to our team for review before it can go live
+              again.
+            </p>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} noValidate>
           {formError && (
@@ -269,7 +432,7 @@ export default function JobForm({ companyId }: { companyId: string }) {
               className="btn btn-primary"
               disabled={loading}
             >
-              {loading ? "Submitting..." : "Submit for review"}
+              {buttonLabel()}
             </button>
             <Link href="/employer/jobs" className={jobStyles.cancel}>
               Cancel

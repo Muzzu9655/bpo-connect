@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { BPO_PROCESSES } from "@/lib/constants";
 import JobCard, { type PublicJob } from "@/components/jobs/JobCard";
 import JobFilters from "@/components/jobs/JobFilters";
+import Pagination from "@/components/jobs/Pagination";
 import styles from "@/components/jobs/PublicJobs.module.css";
 
 export const metadata: Metadata = {
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
     "Browse BPO jobs in Bengaluru: voice, non-voice, chat and email, technical support and back-office roles, with salary details shown up front.",
 };
 
-const PAGE_SIZE = 30;
+// How many jobs appear on one page
+const PAGE_SIZE = 10;
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -22,6 +24,13 @@ type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 function first(value: string | string[] | undefined): string {
   const single = Array.isArray(value) ? value[0] : value;
   return (single ?? "").trim().slice(0, 100);
+}
+
+// Turns ?page=3 into the number 3. Anything odd becomes page 1.
+function parsePage(value: string | string[] | undefined): number {
+  const number = Number.parseInt(first(value), 10);
+  if (!Number.isFinite(number) || number < 1) return 1;
+  return Math.min(number, 1000);
 }
 
 // Makes sure characters like % and _ in a search are treated as plain text
@@ -37,6 +46,7 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const q = first(params.q);
   const location = first(params.location);
+  const page = parsePage(params.page);
 
   // Ignore a process value that is not one of our real choices
   const requestedProcess = first(params.process);
@@ -48,6 +58,9 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
 
   const supabase = await createClient();
 
+  const from = (page - 1) * PAGE_SIZE;
+  const to = from + PAGE_SIZE - 1;
+
   // Read ONLY from the safe public view: published jobs, no HR contact details.
   let query = supabase
     .from("public_jobs")
@@ -56,13 +69,34 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
       { count: "exact" }
     )
     .order("published_at", { ascending: false, nullsFirst: false })
-    .limit(PAGE_SIZE);
+    .range(from, to);
 
   if (q) query = query.ilike("title", `%${escapeLike(q)}%`);
   if (process) query = query.eq("process_type", process);
   if (location) query = query.ilike("location", `%${escapeLike(location)}%`);
 
   const { data, count, error } = await query;
+
+  // The database answers with this code when the page number is too high
+  if (error?.code === "PGRST103") {
+    return (
+      <>
+        <JobFilters
+          q={q}
+          process={process}
+          location={location}
+          hasFilters={hasFilters}
+        />
+        <div className={styles.empty}>
+          <h2>That page does not exist</h2>
+          <p>There are no jobs this far down the list.</p>
+          <Link href="/jobs" className="btn btn-secondary">
+            Back to the first page
+          </Link>
+        </div>
+      </>
+    );
+  }
 
   if (error) {
     return (
@@ -75,6 +109,7 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
 
   const jobs = (data ?? []) as PublicJob[];
   const total = count ?? jobs.length;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const hasDemo = jobs.some((job) => job.is_demo);
 
   return (
@@ -110,7 +145,9 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
         <>
           <p className={styles.count}>
             {total} {total === 1 ? "job" : "jobs"} found
-            {total > jobs.length ? ` (showing the latest ${jobs.length})` : ""}
+            {totalPages > 1
+              ? ` · showing ${from + 1} to ${from + jobs.length}`
+              : ""}
           </p>
 
           {hasDemo && (
@@ -125,6 +162,14 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
               <JobCard key={job.id} job={job} />
             ))}
           </ul>
+
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            q={q}
+            process={process}
+            location={location}
+          />
         </>
       )}
     </>

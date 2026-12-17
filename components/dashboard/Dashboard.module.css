@@ -1,0 +1,248 @@
+.greeting h1 {
+  margin-bottom: var(--space-1);
+  font-size: clamp(1.6rem, 4vw, 2rem);
+}
+
+.greeting p {
+  margin: 0 0 var(--space-5);
+  color: var(--grey-600);
+}
+
+/* ---------- Banners ---------- */
+
+.banner {
+  margin-bottom: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid;
+  border-radius: var(--radius-md);
+}
+
+.banner strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.banner p {
+  margin: 0 0 var(--space-3);
+  font-size: 0.93rem;
+}
+
+.banner p:last-child {
+  margin-bottom: 0;
+}
+
+.bannerInfo {
+  background: var(--blue-50);
+  border-color: var(--blue-600);
+  color: var(--blue-700);
+}
+
+.bannerWarn {
+  background: var(--warning-bg);
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.bannerOk {
+  background: var(--success-bg);
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.bannerBad {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* ---------- Number cards ---------- */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.stat {
+  padding: var(--space-4) var(--space-5);
+  background: var(--white);
+  border: 1px solid var(--grey-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.statNumber {
+  display: block;
+  color: var(--navy-900);
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.statLabel {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--grey-600);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* ---------- Panels ---------- */
+
+.panel {
+  margin-bottom: var(--space-5);
+  padding: var(--space-5);
+  background: var(--white);
+  border: 1px solid var(--grey-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.panelHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.panelHeader h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.panelText {
+  margin: 0 0 var(--space-3);
+  color: var(--grey-600);
+  font-size: 0.93rem;
+}
+
+.progress {
+  height: 10px;
+  margin: var(--space-2) 0 var(--space-3);
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--grey-100);
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--teal-500);
+}
+
+/* ---------- Lists ---------- */
+
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--grey-100);
+}
+
+.row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.rowTitle {
+  display: block;
+  color: var(--navy-900);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.rowMeta {
+  display: block;
+  color: var(--grey-600);
+  font-size: 0.88rem;
+}
+
+.rowRight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.empty {
+  padding: var(--space-4) 0;
+  text-align: center;
+  color: var(--grey-600);
+}
+
+.empty p {
+  margin-bottom: var(--space-3);
+}
+
+/* ---------- Status badges ---------- */
+
+.badge {
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.blue {
+  background: var(--blue-50);
+  color: var(--blue-700);
+}
+
+.teal {
+  background: var(--teal-50);
+  color: var(--teal-600);
+}
+
+.green {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.red {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.grey {
+  background: var(--grey-100);
+  color: var(--grey-600);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+@media (max-width: 900px) {
+  .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats {
+    gap: var(--space-3);
+  }
+
+  .stat,
+  .panel {
+    padding: var(--space-4);
+  }
+}

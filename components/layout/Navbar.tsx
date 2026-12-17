@@ -2,39 +2,94 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import styles from "./Navbar.module.css";
 
-// The links shown in the menu. To add a page later, add one line here.
-const navLinks = [
+type Role = "candidate" | "employer" | "admin";
+type NavItem = { href: string; label: string };
+
+// Menu for visitors who are not logged in
+const loggedOutLinks: NavItem[] = [
   { href: "/", label: "Home" },
   { href: "/jobs", label: "Find Jobs" },
   { href: "/#how-it-works", label: "How it works" },
   { href: "/#about", label: "About" },
-  { href: "/signup?role=employer", label: "For Employers" },
 ];
 
+// Menu for each kind of logged-in account
+const loggedInLinks: Record<Role, NavItem[]> = {
+  candidate: [
+    { href: "/home", label: "Home" },
+    { href: "/jobs", label: "Find Jobs" },
+    { href: "/candidate/applications", label: "My Applications" },
+  ],
+  employer: [
+    { href: "/home", label: "Home" },
+    { href: "/employer/jobs", label: "My Jobs" },
+    { href: "/employer/jobs/new", label: "Post a Job" },
+  ],
+  admin: [
+    { href: "/home", label: "Home" },
+    { href: "/admin/companies", label: "Employers" },
+    { href: "/admin/jobs", label: "Jobs" },
+    { href: "/admin/reports", label: "Reports" },
+  ],
+};
+
+// Shown for a moment while we find out what kind of account this is
+const loadingLinks: NavItem[] = [
+  { href: "/home", label: "Home" },
+  { href: "/jobs", label: "Find Jobs" },
+];
+
+function isRole(value: unknown): value is Role {
+  return value === "candidate" || value === "employer" || value === "admin";
+}
+
 export default function Navbar() {
-  const router = useRouter();
-
-  // Remembers whether the mobile menu is open (true) or closed (false)
   const [menuOpen, setMenuOpen] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [role, setRole] = useState<Role | null>(null);
 
-  // Remembers whether someone is logged in. This only changes what the
-  // buttons look like. Real protection happens on the server.
-  const [loggedIn, setLoggedIn] = useState(false);
-
+  // Supabase tells us who is logged in, and again when someone logs in or out.
+  // This only changes what the menu looks like. Real protection happens on
+  // the server and in the database.
   useEffect(() => {
     const supabase = createClient();
-
-    // Supabase tells us right away, and again whenever someone logs in or out
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      setLoggedIn(Boolean(session));
+      setUserId(session?.user.id ?? null);
     });
-
     return () => data.subscription.unsubscribe();
   }, []);
+
+  // Once we know who is logged in, find out their account type
+  useEffect(() => {
+    if (!userId) return;
+    const id = userId;
+    let cancelled = false;
+
+    async function loadRole() {
+      const { data } = await createClient()
+        .from("profiles")
+        .select("role")
+        .eq("id", id)
+        .maybeSingle();
+      if (!cancelled) setRole(isRole(data?.role) ? data.role : null);
+    }
+
+    loadRole();
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  const loggedIn = userId !== null;
+  const activeRole = loggedIn ? role : null;
+  const links = !loggedIn
+    ? loggedOutLinks
+    : activeRole
+      ? loggedInLinks[activeRole]
+      : loadingLinks;
 
   function closeMenu() {
     setMenuOpen(false);
@@ -45,8 +100,8 @@ export default function Navbar() {
     try {
       await createClient().auth.signOut();
     } finally {
-      router.push("/");
-      router.refresh();
+      // A full page load makes sure nothing from the old login is left over
+      window.location.assign("/");
     }
   }
 
@@ -54,7 +109,11 @@ export default function Navbar() {
     <header className={styles.header}>
       <div className={`container ${styles.bar}`}>
         {/* Logo */}
-        <Link href="/" className={styles.logo} onClick={closeMenu}>
+        <Link
+          href={loggedIn ? "/home" : "/"}
+          className={styles.logo}
+          onClick={closeMenu}
+        >
           <span className={styles.logoMark}>B</span>
           <span className={styles.logoText}>
             BPO<span className={styles.logoAccent}>Connect</span>
@@ -67,7 +126,7 @@ export default function Navbar() {
           aria-label="Main navigation"
           className={`${styles.links} ${menuOpen ? styles.linksOpen : ""}`}
         >
-          {navLinks.map((link) => (
+          {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}

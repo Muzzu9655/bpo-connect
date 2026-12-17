@@ -10,6 +10,7 @@ import {
   validatePassword,
   validateConfirmPassword,
 } from "@/lib/validation";
+import Field from "./Field";
 import styles from "./AuthForm.module.css";
 
 type Role = "candidate" | "employer";
@@ -21,72 +22,36 @@ type FieldErrors = {
   confirmPassword?: string;
 };
 
-// Turns technical Supabase messages into friendly ones
-function friendlyMessage(message: string): string {
-  const text = message.toLowerCase();
-  if (text.includes("rate limit") || text.includes("too many")) {
-    return "Too many attempts. Please wait a few minutes and try again.";
+// Turns Supabase error codes into friendly messages
+function friendlyMessage(code: string | undefined, message: string): string {
+  switch (code) {
+    case "over_email_send_rate_limit":
+    case "over_request_rate_limit":
+      return "Too many attempts. Please wait a while and try again.";
+    case "email_address_not_authorized":
+      return "We cannot send a verification email to this address right now. Please try a different email address.";
+    case "email_address_invalid":
+      return "That email address does not look valid. Please check it and try again.";
+    case "user_already_exists":
+    case "email_exists":
+      return "An account with this email already exists. Try logging in instead.";
+    case "weak_password":
+      return message;
+    case "signup_disabled":
+      return "Sign ups are turned off right now. Please try again later.";
+    default:
+      return "We could not create your account. Please check your details and try again.";
   }
-  if (text.includes("password")) {
-    return message;
-  }
-  return "We could not create your account. Please check your details and try again.";
-}
-
-// One labelled input with its error message
-function Field({
-  id,
-  label,
-  type,
-  value,
-  onChange,
-  error,
-  autoComplete,
-  placeholder,
-}: {
-  id: string;
-  label: string;
-  type: string;
-  value: string;
-  onChange: (value: string) => void;
-  error?: string;
-  autoComplete: string;
-  placeholder?: string;
-}) {
-  return (
-    <div className={styles.field}>
-      <label htmlFor={id} className={styles.label}>
-        {label}
-      </label>
-      <input
-        id={id}
-        name={id}
-        type={type}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        autoComplete={autoComplete}
-        placeholder={placeholder}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-        className={`${styles.input} ${error ? styles.inputError : ""}`}
-      />
-      {error && (
-        <p id={`${id}-error`} className={styles.fieldError}>
-          {error}
-        </p>
-      )}
-    </div>
-  );
 }
 
 export default function SignupForm() {
-  // Reads ?role=employer from the address, so the "Register Your Company"
-  // buttons open this page with the Employer option already selected
+  // The role comes from the web address (?role=employer), which is set by
+  // the options on the landing page and the switchers above this form.
   const searchParams = useSearchParams();
-  const startingRole: Role =
+  const role: Role =
     searchParams.get("role") === "employer" ? "employer" : "candidate";
+  const isEmployer = role === "employer";
 
-  const [role, setRole] = useState<Role>(startingRole);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -128,7 +93,8 @@ export default function SignupForm() {
       });
 
       if (error) {
-        setFormError(friendlyMessage(error.message));
+        console.error("Signup error:", error.code, error.message);
+        setFormError(friendlyMessage(error.code, error.message));
         return;
       }
 
@@ -163,8 +129,7 @@ export default function SignupForm() {
             do not see it, check your spam folder.
           </p>
           <p>
-            Already have an account with this email? You can{" "}
-            <Link href="/login">log in instead</Link>.
+            Already verified? <Link href={`/login?role=${role}`}>Log in</Link>.
           </p>
         </div>
       </div>
@@ -175,50 +140,30 @@ export default function SignupForm() {
     <div className={styles.wrap}>
       <div className={styles.card}>
         <div className={styles.heading}>
-          <h1>Create your account</h1>
-          <p>Free for candidates. It only takes a minute.</p>
+          <h1>
+            {isEmployer
+              ? "Create your employer account"
+              : "Create your job seeker account"}
+          </h1>
+          <p>
+            {isEmployer
+              ? "Register to post jobs and find candidates."
+              : "Free for job seekers. It only takes a minute."}
+          </p>
         </div>
+
+        {isEmployer && (
+          <p className={styles.hint}>
+            You will add your company details after verifying your email.
+            Employers are reviewed by our team before being marked as verified.
+          </p>
+        )}
 
         <form onSubmit={handleSubmit} noValidate>
           {formError && (
             <div className={`${styles.alert} ${styles.alertError}`} role="alert">
               {formError}
             </div>
-          )}
-
-          {/* Role choice */}
-          <span className={styles.roleLabel}>I am signing up as</span>
-          <div className={styles.roleGroup}>
-            <button
-              type="button"
-              aria-pressed={role === "candidate"}
-              className={`${styles.roleButton} ${
-                role === "candidate" ? styles.roleActive : ""
-              }`}
-              onClick={() => setRole("candidate")}
-            >
-              Job seeker
-              <small>I am looking for a BPO job</small>
-            </button>
-            <button
-              type="button"
-              aria-pressed={role === "employer"}
-              className={`${styles.roleButton} ${
-                role === "employer" ? styles.roleActive : ""
-              }`}
-              onClick={() => setRole("employer")}
-            >
-              Employer
-              <small>I am hiring for a company</small>
-            </button>
-          </div>
-
-          {role === "employer" && (
-            <p className={styles.hint}>
-              You will add your company details after verifying your email.
-              Employers are reviewed by our team before being marked as
-              verified.
-            </p>
           )}
 
           <Field
@@ -270,7 +215,8 @@ export default function SignupForm() {
         </form>
 
         <p className={styles.switchText}>
-          Already have an account? <Link href="/login">Log in</Link>
+          Already have an account?{" "}
+          <Link href={`/login?role=${role}`}>Log in</Link>
         </p>
       </div>
     </div>

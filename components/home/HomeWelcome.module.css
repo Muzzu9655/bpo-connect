@@ -1,0 +1,133 @@
+.band {
+  padding: var(--space-8) 0;
+  background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+  color: var(--white);
+}
+
+.eyebrow {
+  display: inline-block;
+  margin-bottom: var(--space-3);
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(20, 184, 166, 0.18);
+  color: var(--teal-500);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.band h1 {
+  margin-bottom: var(--space-3);
+  color: var(--white);
+}
+
+.band p {
+  max-width: 560px;
+  margin-bottom: var(--space-5);
+  color: var(--grey-200);
+  font-size: 1.1rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.blockHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.blockHeader h2 {
+  margin: 0;
+}
+
+.empty {
+  padding: var(--space-6);
+  text-align: center;
+  background: var(--white);
+  border: 1px solid var(--grey-200);
+  border-radius: var(--radius-lg);
+}
+
+.empty p {
+  color: var(--grey-600);
+}
+
+/* ---------- Employer next steps ---------- */
+
+.steps {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: var(--white);
+  border: 1px solid var(--grey-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.stepMark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--grey-100);
+  color: var(--grey-600);
+  font-weight: 700;
+}
+
+.stepDone {
+  background: var(--teal-500);
+  color: var(--white);
+}
+
+.stepBody {
+  flex: 1;
+  min-width: 200px;
+}
+
+.stepTitle {
+  display: block;
+  color: var(--navy-900);
+  font-weight: 700;
+}
+
+.stepNote {
+  display: block;
+  color: var(--grey-600);
+  font-size: 0.92rem;
+}
+
+.stepAction {
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .band {
+    padding: var(--space-7) 0;
+  }
+
+  .step {
+    padding: var(--space-4);
+  }
+}

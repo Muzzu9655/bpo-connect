@@ -13,7 +13,6 @@ type FieldErrors = {
   password?: string;
 };
 
-// Turns Supabase error codes into friendly messages.
 // A wrong email and a wrong password give the SAME message on purpose,
 // so strangers cannot use this form to find out who has an account.
 function friendlyMessage(code: string | undefined): string {
@@ -32,9 +31,11 @@ function friendlyMessage(code: string | undefined): string {
 export default function LoginForm() {
   const router = useRouter();
 
-  // Reads ?role=employer from the address, only to change the heading text
+  // The role in the web address only changes the wording of this page
   const searchParams = useSearchParams();
-  const isEmployer = searchParams.get("role") === "employer";
+  const roleParam = searchParams.get("role");
+  const isEmployer = roleParam === "employer";
+  const isCandidate = roleParam === "candidate";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -46,7 +47,6 @@ export default function LoginForm() {
     event.preventDefault();
     setFormError("");
 
-    // 1. Check the fields in the browser first
     const newErrors: FieldErrors = {};
     const emailError = validateEmail(email);
     if (emailError) newErrors.email = emailError;
@@ -55,7 +55,6 @@ export default function LoginForm() {
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) return;
 
-    // 2. Ask Supabase to log the user in
     setLoading(true);
     try {
       const supabase = createClient();
@@ -70,8 +69,8 @@ export default function LoginForm() {
         return;
       }
 
-      // 3. Success: go to the dashboard and refresh so the server sees the login
-      router.push("/dashboard");
+      // Success: go to the home page and refresh so the server sees the login
+      router.push("/home");
       router.refresh();
     } catch {
       setFormError("Something went wrong. Please try again.");
@@ -83,11 +82,19 @@ export default function LoginForm() {
     <div className={styles.wrap}>
       <div className={styles.card}>
         <div className={styles.heading}>
-          <h1>{isEmployer ? "Employer login" : "Welcome back"}</h1>
+          <h1>
+            {isEmployer
+              ? "Employer login"
+              : isCandidate
+                ? "Job seeker login"
+                : "Welcome back"}
+          </h1>
           <p>
             {isEmployer
               ? "Log in to manage your company and job postings."
-              : "Log in to your BPO Connect account."}
+              : isCandidate
+                ? "Log in to find jobs and track your applications."
+                : "Log in to your BPO Connect account."}
           </p>
         </div>
 
@@ -132,7 +139,7 @@ export default function LoginForm() {
 
         <p className={styles.switchText}>
           New to BPO Connect?{" "}
-          <Link href={isEmployer ? "/signup?role=employer" : "/signup"}>
+          <Link href={isEmployer ? "/signup?role=employer" : "/signup?role=candidate"}>
             Create an account
           </Link>
         </p>

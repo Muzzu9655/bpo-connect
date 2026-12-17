@@ -1,0 +1,128 @@
+.hero {
+  padding: var(--space-8) 0 var(--space-7);
+  background: linear-gradient(180deg, var(--blue-50) 0%, var(--white) 100%);
+}
+
+.header {
+  max-width: 680px;
+  margin: 0 auto var(--space-7);
+  text-align: center;
+}
+
+.badge {
+  display: inline-block;
+  margin-bottom: var(--space-4);
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--teal-500);
+  border-radius: 999px;
+  background: var(--teal-50);
+  color: var(--teal-600);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.header p {
+  margin: 0;
+  color: var(--grey-600);
+  font-size: 1.15rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-6);
+  background: var(--white);
+  border: 1.5px solid var(--grey-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.iconBox {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-md);
+}
+
+.iconBlue {
+  background: var(--blue-50);
+  color: var(--blue-600);
+}
+
+.iconTeal {
+  background: var(--teal-50);
+  color: var(--teal-600);
+}
+
+.title {
+  margin-bottom: var(--space-2);
+  font-size: 1.5rem;
+}
+
+.text {
+  color: var(--grey-600);
+}
+
+.points {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.point {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--navy-900);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.actions {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: auto;
+}
+
+.fullBtn {
+  width: 100%;
+}
+
+.loginLink {
+  text-align: center;
+  color: var(--grey-600);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.loginLink:hover {
+  color: var(--blue-700);
+}
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero {
+    padding: var(--space-7) 0;
+  }
+
+  .card {
+    padding: var(--space-5);
+  }
+}

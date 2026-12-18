@@ -14,6 +14,7 @@ const MENUS: Record<DashboardRole, { title: string; links: NavLink[] }> = {
       { href: "/candidate/applications", label: "My applications" },
       { href: "/candidate/profile", label: "My profile" },
       { href: "/jobs", label: "Find jobs" },
+          { href: "/account", label: "Account settings" },
     ],
   },
   employer: {
@@ -23,6 +24,7 @@ const MENUS: Record<DashboardRole, { title: string; links: NavLink[] }> = {
       { href: "/employer/company", label: "Company profile" },
       { href: "/employer/jobs", label: "My jobs" },
       { href: "/employer/jobs/new", label: "Post a job" },
+      { href: "/account", label: "Account settings" },
     ],
   },
   admin: {
@@ -32,6 +34,7 @@ const MENUS: Record<DashboardRole, { title: string; links: NavLink[] }> = {
       { href: "/admin/companies", label: "Review employers" },
       { href: "/admin/jobs", label: "Review jobs" },
       { href: "/admin/reports", label: "Job reports" },
+      { href: "/account", label: "Account settings" },
     ],
   },
 };

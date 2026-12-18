@@ -3,6 +3,7 @@ import { SITE_URL } from "@/lib/site";
 
 // Pages that only logged-in people use. Search engines should skip them.
 const PRIVATE_PATHS = [
+  "/account",
   "/admin",
   "/auth/",
   "/candidate/",

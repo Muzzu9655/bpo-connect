@@ -1,37 +1,71 @@
 .hero {
-  padding: var(--space-8) 0 var(--space-7);
-  background: linear-gradient(180deg, var(--blue-50) 0%, var(--white) 100%);
+  position: relative;
+  overflow: hidden;
+  padding: 5rem 0 4.5rem;
+  background: linear-gradient(180deg, var(--blue-50) 0%, var(--white) 75%);
 }
 
+/* A soft dot pattern that fades out towards the bottom */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(37, 99, 235, 0.16) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 75%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 75%);
+  pointer-events: none;
+}
+
+/* A faint glow behind the headline */
+.glow {
+  position: absolute;
+  top: -240px;
+  left: 50%;
+  width: 780px;
+  height: 480px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    closest-side,
+    rgba(20, 184, 166, 0.22),
+    rgba(37, 99, 235, 0.1) 60%,
+    transparent
+  );
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Headline ---------- */
+
 .header {
-  max-width: 680px;
+  max-width: 780px;
   margin: 0 auto var(--space-7);
   text-align: center;
 }
 
-.badge {
-  display: inline-block;
+.header h1 {
   margin-bottom: var(--space-4);
-  padding: 0.35rem 0.9rem;
-  border: 1px solid var(--teal-500);
-  border-radius: 999px;
-  background: var(--teal-50);
-  color: var(--teal-600);
-  font-size: 0.85rem;
-  font-weight: 600;
 }
 
-.header p {
-  margin: 0;
+.lead {
+  max-width: 600px;
+  margin: 0 auto;
   color: var(--grey-600);
-  font-size: 1.15rem;
+  font-size: 1.2rem;
 }
+
+/* ---------- The two options ---------- */
 
 .grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-5);
-  max-width: 900px;
+  max-width: 940px;
   margin: 0 auto;
 }
 
@@ -39,29 +73,43 @@
   display: flex;
   flex-direction: column;
   padding: var(--space-6);
-  background: var(--white);
-  border: 1.5px solid var(--grey-200);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+}
+
+.light {
+  background: var(--white);
+  border: 1px solid var(--grey-200);
+}
+
+.dark {
+  background: linear-gradient(160deg, var(--navy-900) 0%, var(--navy-800) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .iconBox {
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
   margin-bottom: var(--space-4);
   border-radius: var(--radius-md);
 }
 
-.iconBlue {
+.iconLight {
   background: var(--blue-50);
   color: var(--blue-600);
 }
 
-.iconTeal {
-  background: var(--teal-50);
-  color: var(--teal-600);
+.iconDark {
+  background: rgba(20, 184, 166, 0.16);
+  color: var(--teal-500);
 }
 
 .title {
@@ -71,6 +119,14 @@
 
 .text {
   color: var(--grey-600);
+}
+
+.dark .title {
+  color: var(--white);
+}
+
+.dark .text {
+  color: var(--grey-200);
 }
 
 .points {
@@ -90,6 +146,10 @@
   font-weight: 500;
 }
 
+.dark .point {
+  color: var(--white);
+}
+
 .actions {
   display: grid;
   gap: var(--space-3);
@@ -98,6 +158,20 @@
 
 .fullBtn {
   width: 100%;
+}
+
+/* The button on the dark card */
+.btnLight {
+  background: var(--white);
+  border-color: var(--white);
+  color: var(--navy-900);
+}
+
+.btnLight:hover {
+  background: var(--teal-50);
+  border-color: var(--teal-50);
+  color: var(--navy-900);
+  transform: translateY(-1px);
 }
 
 .loginLink {
@@ -111,6 +185,38 @@
   color: var(--blue-700);
 }
 
+.dark .loginLink {
+  color: var(--grey-200);
+}
+
+.dark .loginLink:hover {
+  color: var(--teal-500);
+}
+
+/* ---------- Trust row under the options ---------- */
+
+.trust {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3) var(--space-6);
+  max-width: 940px;
+  margin: var(--space-7) auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trustItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--grey-600);
+  font-size: 0.93rem;
+  font-weight: 500;
+}
+
+/* ---------- Tablet and mobile ---------- */
+
 @media (max-width: 760px) {
   .grid {
     grid-template-columns: 1fr;
@@ -119,10 +225,28 @@
 
 @media (max-width: 480px) {
   .hero {
-    padding: var(--space-7) 0;
+    padding: var(--space-7) 0 var(--space-7);
+  }
+
+  .lead {
+    font-size: 1.05rem;
   }
 
   .card {
     padding: var(--space-5);
+  }
+
+  .trust {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: var(--space-6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card:hover {
+    transition: none;
+    transform: none;
   }
 }

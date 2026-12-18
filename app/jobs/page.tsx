@@ -10,9 +10,9 @@ import Pagination from "@/components/jobs/Pagination";
 import styles from "@/components/jobs/PublicJobs.module.css";
 
 export const metadata: Metadata = {
-  title: "BPO Jobs in Bengaluru",
+  title: "BPO Jobs in India",
   description:
-    "Browse BPO jobs in Bengaluru: voice, non-voice, chat and email, technical support and back-office roles, with salary details shown up front.",
+    "Browse BPO jobs across India: voice, non-voice, chat and email, technical support and back-office roles, with salary details shown up front.",
 };
 
 // How many jobs appear on one page
@@ -185,7 +185,7 @@ export default function JobsPage({
     <main className="section section-grey">
       <div className="container">
         <div className={styles.pageHeader}>
-          <h1>BPO jobs in Bengaluru</h1>
+          <h1>BPO jobs across India</h1>
           <p>
             Every job is reviewed by our team before it appears here, and
             salary details are shown up front.

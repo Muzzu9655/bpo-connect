@@ -36,7 +36,7 @@ export default function AboutSection() {
           <p>
             BPO Connect is a recruitment consultancy and digital hiring
             platform. We connect people looking for BPO careers with companies
-            that are hiring, starting in Bengaluru.
+           that are hiring, across India.
           </p>
           <p>
             We cover voice, non-voice, chat and email, technical support and

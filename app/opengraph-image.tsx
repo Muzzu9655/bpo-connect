@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "BPO Connect: BPO jobs in Bengaluru";
+export const alt = "BPO Connect: BPO jobs across India";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -42,7 +42,7 @@ export default function OpengraphImage() {
         </div>
 
         <div style={{ display: "flex", marginTop: 56, fontSize: 52, fontWeight: 700 }}>
-          Find BPO jobs in Bengaluru
+          Find BPO jobs across India
         </div>
         <div style={{ display: "flex", marginTop: 20, fontSize: 34, color: "#94a3b8" }}>
           Free for job seekers. Salary shown up front.

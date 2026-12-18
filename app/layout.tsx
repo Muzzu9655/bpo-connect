@@ -23,11 +23,11 @@ export const metadata: Metadata = {
   // Lets every page turn "/jobs" into a full web address
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "BPO Connect | BPO Jobs in Bengaluru",
+    default: "BPO Connect | BPO Jobs Across India",
     template: "%s | BPO Connect",
   },
   description:
-    "BPO Connect connects job seekers with BPO employers in Bengaluru. Find voice, non-voice, technical support and back-office jobs, with salary details shown up front.",
+    "BPO Connect connects job seekers with BPO employers across India.. Find voice, non-voice, technical support and back-office jobs, with salary details shown up front.",
   applicationName: SITE_NAME,
   openGraph: {
     type: "website",

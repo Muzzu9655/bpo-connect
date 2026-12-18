@@ -1,7 +1,7 @@
 // Basic facts about the site, used by the SEO files.
 export const SITE_NAME = "BPO Connect";
 
-export const SITE_TAGLINE = "BPO jobs in Bengaluru";
+export const SITE_TAGLINE = "BPO jobs across India";
 
 // The full address of the site, without a trailing slash.
 // Set NEXT_PUBLIC_SITE_URL in .env.local and on your hosting.

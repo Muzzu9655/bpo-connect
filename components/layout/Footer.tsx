@@ -44,7 +44,7 @@ export default function Footer() {
           </Link>
           <p className={styles.tagline}>
             A recruitment platform connecting job seekers with BPO employers.
-            Free for candidates. Starting in Bengaluru.
+            Free for candidates. Built for India.
           </p>
         </div>
 
@@ -75,7 +75,7 @@ export default function Footer() {
           <p>
             &copy; <CopyrightYear /> BPO Connect. All rights reserved.
           </p>
-          <p>Bengaluru, India</p>
+          <p>India</p>
         </div>
       </div>
     </footer>

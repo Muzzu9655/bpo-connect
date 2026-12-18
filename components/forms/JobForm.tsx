@@ -7,7 +7,6 @@ import { createClient } from "@/lib/supabase/client";
 import {
   validateJobTitle,
   validateJobDescription,
-  validateJobLocation,
   validateSalaryMin,
   validateSalaryMax,
   validateOpenings,
@@ -20,6 +19,7 @@ import {
   EXPERIENCE_LEVELS,
   MARKET_TYPES,
 } from "@/lib/constants";
+import { PLACE_OPTIONS, REMOTE, buildLocation, findPlace } from "@/lib/cities";
 import Field from "./Field";
 import SelectField from "./SelectField";
 import TextAreaField from "./TextAreaField";
@@ -32,7 +32,8 @@ export type JobFormValues = {
   description: string;
   processType: string;
   marketType: string;
-  location: string;
+  city: string;
+  area: string;
   experience: string;
   openings: string;
   salaryMin: string;
@@ -46,7 +47,8 @@ const EMPTY: JobFormValues = {
   description: "",
   processType: "",
   marketType: "",
-  location: "Bengaluru",
+  city: "",
+  area: "",
   experience: "",
   openings: "1",
   salaryMin: "",
@@ -59,13 +61,20 @@ type FieldErrors = {
   description?: string;
   processType?: string;
   marketType?: string;
-  location?: string;
+  city?: string;
+  area?: string;
   experience?: string;
   openings?: string;
   salaryMin?: string;
   salaryMax?: string;
   salaryNote?: string;
 };
+
+function validateArea(value: string): string | null {
+  return value.trim().length > 60
+    ? "Area must be 60 characters or fewer."
+    : null;
+}
 
 // A fingerprint of the form, used to notice when nothing was changed
 function snapshot(values: JobFormValues): string {
@@ -74,7 +83,8 @@ function snapshot(values: JobFormValues): string {
     values.description.trim(),
     values.processType,
     values.marketType,
-    values.location.trim(),
+    values.city,
+    values.city === REMOTE.slug ? "" : values.area.trim(),
     values.experience,
     parseWholeNumber(values.openings),
     parseWholeNumber(values.salaryMin),
@@ -123,7 +133,8 @@ export default function JobForm({
   const [description, setDescription] = useState(start.description);
   const [processType, setProcessType] = useState(start.processType);
   const [marketType, setMarketType] = useState(start.marketType);
-  const [location, setLocation] = useState(start.location);
+  const [city, setCity] = useState(start.city);
+  const [area, setArea] = useState(start.area);
   const [experience, setExperience] = useState(start.experience);
   const [openings, setOpenings] = useState(start.openings);
   const [salaryMin, setSalaryMin] = useState(start.salaryMin);
@@ -159,7 +170,12 @@ export default function JobForm({
       marketType:
         validateRequiredChoice(marketType, "Please choose domestic or international.") ??
         undefined,
-      location: validateJobLocation(location) ?? undefined,
+      city: !city
+        ? "Please choose a city."
+        : !findPlace(city)
+          ? "Please choose a city from the list."
+          : undefined,
+      area: validateArea(area) ?? undefined,
       experience:
         validateRequiredChoice(experience, "Please choose the experience required.") ??
         undefined,
@@ -177,7 +193,8 @@ export default function JobForm({
       description,
       processType,
       marketType,
-      location,
+      city,
+      area,
       experience,
       openings,
       salaryMin,
@@ -213,7 +230,8 @@ export default function JobForm({
         description: description.trim(),
         process_type: processType,
         market_type: marketType,
-        location: location.trim(),
+        city,
+        location: buildLocation(city, area),
         experience_required: experience,
         openings: parseWholeNumber(openings),
         salary_min: parseWholeNumber(salaryMin),
@@ -366,15 +384,29 @@ export default function JobForm({
             placeholder="Select one"
             error={errors.marketType}
           />
-          <Field
-            id="location"
-            label="Job location"
-            type="text"
-            value={location}
-            onChange={setLocation}
-            error={errors.location}
-            autoComplete="off"
+
+          <SelectField
+            id="city"
+            label="City"
+            value={city}
+            onChange={setCity}
+            options={PLACE_OPTIONS}
+            placeholder="Select a city"
+            error={errors.city}
           />
+          {city !== REMOTE.slug && (
+            <Field
+              id="area"
+              label="Area or address (optional)"
+              type="text"
+              value={area}
+              onChange={setArea}
+              error={errors.area}
+              autoComplete="off"
+              placeholder="For example: Whitefield, or Sector 62"
+            />
+          )}
+
           <SelectField
             id="experience"
             label="Experience required"

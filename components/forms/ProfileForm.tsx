@@ -10,6 +10,7 @@ import {
   cleanPhone,
 } from "@/lib/validation";
 import { EXPERIENCE_LEVELS, BPO_PROCESSES } from "@/lib/constants";
+import { CITY_NAMES } from "@/lib/cities";
 import Field from "./Field";
 import SelectField from "./SelectField";
 import styles from "./AuthForm.module.css";
@@ -164,7 +165,8 @@ export default function ProfileForm({
             onChange={setCity}
             error={errors.city}
             autoComplete="address-level2"
-            placeholder="Bengaluru"
+            placeholder="Start typing your city"
+            suggestions={CITY_NAMES}
           />
           <SelectField
             id="experienceLevel"

@@ -219,7 +219,7 @@ export default function CompanyForm({
             onChange={setLocation}
             error={errors.location}
             autoComplete="off"
-            placeholder="For example: Whitefield, Bengaluru"
+            placeholder="For example: Sector 62, Noida"
           />
           <Field
             id="website"

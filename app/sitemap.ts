@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
 import { cacheLife } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
+import { findPlace } from "@/lib/cities";
 import { SITE_URL } from "@/lib/site";
 
-type LiveJob = { id: string; published_at: string | null };
+type LiveJob = { id: string; published_at: string | null; city: string };
 
 // The list of live jobs is remembered for a while, so Google asking for the
 // sitemap does not hit the database every time. Demo jobs are left out.
@@ -14,7 +15,7 @@ async function getLiveJobs(): Promise<LiveJob[]> {
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("public_jobs")
-    .select("id, published_at")
+    .select("id, published_at, city")
     .eq("is_demo", false)
     .order("published_at", { ascending: false, nullsFirst: false })
     .limit(1000);
@@ -41,6 +42,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     jobs = [];
   }
 
+  // A city page is listed only when that city has a real live job
+  const citySlugs = [...new Set(jobs.map((job) => job.city))].filter((slug) =>
+    findPlace(slug)
+  );
+  const cityPages: MetadataRoute.Sitemap = citySlugs.map((slug) => ({
+    url: `${SITE_URL}/bpo-jobs/${slug}`,
+    changeFrequency: "daily",
+    priority: 0.8,
+  }));
+
   const jobPages: MetadataRoute.Sitemap = jobs.map((job) => ({
     url: `${SITE_URL}/jobs/${job.id}`,
     lastModified: job.published_at ? new Date(job.published_at) : undefined,
@@ -48,5 +59,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...pages, ...jobPages];
+  return [...pages, ...cityPages, ...jobPages];
 }

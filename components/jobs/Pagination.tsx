@@ -8,13 +8,13 @@ export default function Pagination({
   totalPages,
   q,
   process,
-  location,
+  city,
 }: {
   page: number;
   totalPages: number;
   q: string;
   process: string;
-  location: string;
+  city: string;
 }) {
   if (totalPages <= 1) return null;
 
@@ -22,7 +22,7 @@ export default function Pagination({
     const params = new URLSearchParams();
     if (q) params.set("q", q);
     if (process) params.set("process", process);
-    if (location) params.set("location", location);
+    if (city) params.set("city", city);
     if (target > 1) params.set("page", String(target));
     const query = params.toString();
     return query ? `/jobs?${query}` : "/jobs";

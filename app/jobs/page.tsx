@@ -4,8 +4,10 @@ import { connection } from "next/server";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { BPO_PROCESSES } from "@/lib/constants";
+import { findPlace } from "@/lib/cities";
 import JobCard, { type PublicJob } from "@/components/jobs/JobCard";
 import JobFilters from "@/components/jobs/JobFilters";
+import CityLinks from "@/components/jobs/CityLinks";
 import Pagination from "@/components/jobs/Pagination";
 import styles from "@/components/jobs/PublicJobs.module.css";
 
@@ -45,16 +47,16 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
 
   const params = await searchParams;
   const q = first(params.q);
-  const location = first(params.location);
   const page = parsePage(params.page);
 
-  // Ignore a process value that is not one of our real choices
+  // Ignore values that are not one of our real choices
   const requestedProcess = first(params.process);
   const process = BPO_PROCESSES.some((option) => option.value === requestedProcess)
     ? requestedProcess
     : "";
+  const city = findPlace(first(params.city))?.slug ?? "";
 
-  const hasFilters = Boolean(q || process || location);
+  const hasFilters = Boolean(q || process || city);
 
   const supabase = await createClient();
 
@@ -73,7 +75,7 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
 
   if (q) query = query.ilike("title", `%${escapeLike(q)}%`);
   if (process) query = query.eq("process_type", process);
-  if (location) query = query.ilike("location", `%${escapeLike(location)}%`);
+  if (city) query = query.eq("city", city);
 
   const { data, count, error } = await query;
 
@@ -81,12 +83,7 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
   if (error?.code === "PGRST103") {
     return (
       <>
-        <JobFilters
-          q={q}
-          process={process}
-          location={location}
-          hasFilters={hasFilters}
-        />
+        <JobFilters q={q} process={process} city={city} hasFilters={hasFilters} />
         <div className={styles.empty}>
           <h2>That page does not exist</h2>
           <p>There are no jobs this far down the list.</p>
@@ -114,12 +111,9 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <>
-      <JobFilters
-        q={q}
-        process={process}
-        location={location}
-        hasFilters={hasFilters}
-      />
+      <JobFilters q={q} process={process} city={city} hasFilters={hasFilters} />
+
+      {!hasFilters && <CityLinks title="Browse by city" limit={12} />}
 
       {jobs.length === 0 ? (
         <div className={styles.empty}>
@@ -168,7 +162,7 @@ async function JobsContent({ searchParams }: { searchParams: SearchParams }) {
             totalPages={totalPages}
             q={q}
             process={process}
-            location={location}
+            city={city}
           />
         </>
       )}

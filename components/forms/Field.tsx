@@ -10,6 +10,7 @@ export default function Field({
   error,
   autoComplete,
   placeholder,
+  suggestions,
 }: {
   id: string;
   label: string;
@@ -19,7 +20,10 @@ export default function Field({
   error?: string;
   autoComplete: string;
   placeholder?: string;
+  suggestions?: string[];
 }) {
+  const listId = suggestions ? `${id}-suggestions` : undefined;
+
   return (
     <div className={styles.field}>
       <label htmlFor={id} className={styles.label}>
@@ -33,10 +37,18 @@ export default function Field({
         onChange={(event) => onChange(event.target.value)}
         autoComplete={autoComplete}
         placeholder={placeholder}
+        list={listId}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
         className={`${styles.input} ${error ? styles.inputError : ""}`}
       />
+      {suggestions && (
+        <datalist id={listId}>
+          {suggestions.map((item) => (
+            <option key={item} value={item} />
+          ))}
+        </datalist>
+      )}
       {error && (
         <p id={`${id}-error`} className={styles.fieldError}>
           {error}

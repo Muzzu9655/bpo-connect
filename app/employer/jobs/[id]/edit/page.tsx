@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
+import { splitLocation } from "@/lib/cities";
 import JobForm from "@/components/forms/JobForm";
 import formStyles from "@/components/forms/AuthForm.module.css";
 
@@ -51,7 +52,7 @@ async function EditJobContent({ params }: { params: Promise<{ id: string }> }) {
   const { data: job, error } = await supabase
     .from("jobs")
     .select(
-      "id, company_id, title, description, process_type, market_type, location, experience_required, openings, salary_min, salary_max, salary_note, status, rejection_reason"
+      "id, company_id, title, description, process_type, market_type, city, location, experience_required, openings, salary_min, salary_max, salary_note, status, rejection_reason"
     )
     .eq("id", id)
     .maybeSingle();
@@ -82,7 +83,8 @@ async function EditJobContent({ params }: { params: Promise<{ id: string }> }) {
         description: job.description,
         processType: job.process_type,
         marketType: job.market_type,
-        location: job.location,
+        city: job.city,
+        area: splitLocation(job.city, job.location),
         experience: job.experience_required,
         openings: String(job.openings),
         salaryMin: String(job.salary_min),

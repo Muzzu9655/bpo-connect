@@ -4,25 +4,34 @@
    Component-specific styles go in .module.css files.
    ========================================================= */
 
+
 :root {
   /* Brand colours */
-  --navy-900: #0b1f4b;
-  --navy-800: #12295e;
-  --blue-600: #2563eb;
-  --blue-700: #1d4ed8;
-  --blue-50: #eff6ff;
-  --teal-500: #14b8a6;
-  --teal-600: #0d9488;
-  --teal-50: #f0fdfa;
+  --navy-900: #252044;
+  --navy-800: #37305f;
+
+  --blue-600: #635bff;
+  --blue-700: #5145e5;
+  --blue-50: #f0efff;
+
+  --teal-500: #20c9a6;
+  --teal-600: #0fa987;
+  --teal-50: #e9fbf5;
+
+  /* Additional startup accents */
+  --purple-500: #9563f5;
+  --purple-50: #f5f0ff;
+  --orange-500: #ff9b55;
+  --orange-50: #fff4eb;
 
   /* Neutrals */
   --white: #ffffff;
-  --grey-50: #f6f8fb;
-  --grey-100: #eef1f6;
-  --grey-200: #e2e8f0;
-  --grey-400: #94a3b8;
-  --grey-600: #5b6577;
-  --grey-900: #1f2937;
+  --grey-50: #f8f8fc;
+  --grey-100: #f0eff6;
+  --grey-200: #e5e3ed;
+  --grey-400: #a3a0b5;
+  --grey-600: #706d83;
+  --grey-900: #28263a;
 
   /* Status colours */
   --success: #15803d;
@@ -43,14 +52,17 @@
   --space-8: 4.5rem;
 
   /* Shape and shadow */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --shadow-sm: 0 1px 3px rgba(11, 31, 75, 0.08);
-  --shadow-md: 0 8px 24px rgba(11, 31, 75, 0.1);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+
+  --shadow-sm: 0 2px 8px rgba(37, 32, 68, 0.05);
+  --shadow-md: 0 8px 28px rgba(37, 32, 68, 0.09);
+  --shadow-lg: 0 18px 48px rgba(37, 32, 68, 0.12);
 
   /* Layout */
-  --container-width: 1160px;
+  --container-width: 1200px;
 }
 
 /* ---------- Base reset ---------- */

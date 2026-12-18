@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import {
   BPO_PROCESSES,
   EXPERIENCE_LEVELS,
@@ -18,10 +19,58 @@ import styles from "@/components/jobs/JobDetails.module.css";
 import applyStyles from "@/components/jobs/Apply.module.css";
 import reportStyles from "@/components/jobs/ReportJob.module.css";
 
-export const metadata: Metadata = {
-  title: "Job Details",
-  description: "BPO job details, with salary and experience requirements.",
-};
+
+// Each job gets its own title and description for Google and for sharing.
+// Demo jobs are marked "noindex" so sample listings never appear on Google.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+
+  const missing: Metadata = {
+    title: "Job not found",
+    robots: { index: false, follow: false },
+  };
+
+  if (!UUID_PATTERN.test(id)) return missing;
+
+  try {
+    const supabase = createPublicClient();
+    const { data } = await supabase
+      .from("public_jobs")
+      .select(
+        "title, description, location, salary_min, salary_max, is_demo, company_name"
+      )
+      .eq("id", id)
+      .maybeSingle();
+
+    if (!data) return missing;
+
+    const intro = `${data.title} at ${data.company_name} in ${data.location}. ${formatSalaryRange(data.salary_min, data.salary_max)}. `;
+    const body = data.description.replace(/\s+/g, " ").trim();
+    const full = `${intro}${body}`;
+    const description =
+      full.length > 160 ? `${full.slice(0, 157).trimEnd()}...` : full;
+
+    return {
+      title: data.is_demo
+        ? `Demo: ${data.title}`
+        : `${data.title} at ${data.company_name}`,
+      description,
+      alternates: { canonical: `/jobs/${id}` },
+      robots: data.is_demo ? { index: false, follow: false } : undefined,
+    };
+  } catch {
+    return {
+      title: "Job Details",
+      description: "BPO job details, with salary and experience requirements.",
+    };
+  }
+}
+
+
 
 // Job ids are UUIDs. Anything else cannot be a real job, so we skip the
 // database and show "not found" straight away.

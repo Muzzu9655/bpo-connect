@@ -75,7 +75,15 @@ export default function Footer() {
           <p>
             &copy; <CopyrightYear /> BPO Connect. All rights reserved.
           </p>
-          <p>India</p>
+            <p>
+            <Link href="/privacy" className={styles.link}>
+              Privacy Policy
+            </Link>
+            {" · "}
+            <Link href="/terms" className={styles.link}>
+              Terms of Service
+            </Link>
+          </p>
         </div>
       </div>
     </footer>

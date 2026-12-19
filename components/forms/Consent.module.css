@@ -1,0 +1,35 @@
+.wrap {
+  margin: var(--space-4) 0;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  cursor: pointer;
+}
+
+.box {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 3px;
+  accent-color: var(--blue-600);
+  cursor: pointer;
+}
+
+.text {
+  color: var(--grey-600);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.text a {
+  font-weight: 600;
+}
+
+.error {
+  margin: var(--space-2) 0 0;
+  color: var(--danger);
+  font-size: 0.875rem;
+}

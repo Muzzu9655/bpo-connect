@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { TERMS_VERSION } from "@/lib/legal";
 import {
   validateFullName,
   validateEmail,
@@ -11,6 +12,7 @@ import {
   validateConfirmPassword,
 } from "@/lib/validation";
 import Field from "./Field";
+import ConsentCheckbox from "./ConsentCheckbox";
 import styles from "./AuthForm.module.css";
 
 type Role = "candidate" | "employer";
@@ -20,6 +22,7 @@ type FieldErrors = {
   email?: string;
   password?: string;
   confirmPassword?: string;
+  agree?: string;
 };
 
 // Turns Supabase error codes into friendly messages
@@ -56,6 +59,7 @@ export default function SignupForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -75,11 +79,15 @@ export default function SignupForm() {
     if (emailError) newErrors.email = emailError;
     if (passwordError) newErrors.password = passwordError;
     if (confirmError) newErrors.confirmPassword = confirmError;
+    if (!agreed) {
+      newErrors.agree =
+        "Please confirm your age and accept the Terms of Service and Privacy Policy to continue.";
+    }
 
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) return;
 
-    // 2. Create the account in Supabase
+    // 2. Create the account in Supabase. The consent is saved with it.
     setLoading(true);
     try {
       const supabase = createClient();
@@ -87,7 +95,12 @@ export default function SignupForm() {
         email: email.trim(),
         password,
         options: {
-          data: { role, full_name: fullName.trim() },
+          data: {
+            role,
+            full_name: fullName.trim(),
+            consent_accepted: true,
+            terms_version: TERMS_VERSION,
+          },
           emailRedirectTo: `${window.location.origin}/auth/confirm`,
         },
       });
@@ -203,6 +216,12 @@ export default function SignupForm() {
             onChange={setConfirmPassword}
             error={errors.confirmPassword}
             autoComplete="new-password"
+          />
+
+          <ConsentCheckbox
+            checked={agreed}
+            onChange={setAgreed}
+            error={errors.agree}
           />
 
           <button
